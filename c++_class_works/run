@@ -1,0 +1,46 @@
+#!/bin/bash
+
+# Quick compile & run shortcut for C++ files
+# Usage:
+#   ./run filename       (without .cpp extension)
+#   ./run filename.cpp   (with .cpp extension)
+#   ./run                (lists all .cpp files)
+
+if [ -z "$1" ]; then
+    echo "📂 Available C++ files:"
+    echo "========================"
+    for f in *.cpp *.CPP 2>/dev/null; do
+        [ -f "$f" ] && echo "  ▸ ${f%.*}"
+    done
+    echo ""
+    echo "Usage: ./run <filename>"
+    echo "Example: ./run 16_ex_exception"
+    exit 0
+fi
+
+# Strip .cpp/.CPP extension if provided
+FILE="${1%.cpp}"
+FILE="${FILE%.CPP}"
+
+# Find the actual source file (case-insensitive match)
+if [ -f "${FILE}.cpp" ]; then
+    SRC="${FILE}.cpp"
+elif [ -f "${FILE}.CPP" ]; then
+    SRC="${FILE}.CPP"
+else
+    echo "❌ File not found: ${FILE}.cpp or ${FILE}.CPP"
+    exit 1
+fi
+
+echo "⚙️  Compiling ${SRC}..."
+g++ -o "${FILE}" "${SRC}" -std=c++17
+
+if [ $? -eq 0 ]; then
+    echo "✅ Compiled successfully!"
+    echo "▶️  Running ${FILE}..."
+    echo "------------------------"
+    ./"${FILE}"
+else
+    echo "❌ Compilation failed!"
+    exit 1
+fi
